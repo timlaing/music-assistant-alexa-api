@@ -1,5 +1,6 @@
 """Probe real Gunicorn HTTP handling and shutdown inside a built image."""
 
+import http.client
 import json
 import os
 import subprocess
@@ -44,8 +45,17 @@ def request(path, payload=None, auth=True, extra_headers=None):
 
 
 def response_headers(path):
-    with urllib.request.urlopen("http://127.0.0.1:5000" + path, timeout=6) as response:
+    # urllib sends "Connection: close", which gunicorn echoes regardless of its
+    # own keepalive setting; ask for a persistent connection so the response
+    # header reflects the server's configuration (keepalive = 0 -> close).
+    conn = http.client.HTTPConnection("127.0.0.1", 5000, timeout=6)
+    try:
+        conn.request("GET", path, headers={"Connection": "keep-alive"})
+        response = conn.getresponse()
+        response.read()
         return response.headers
+    finally:
+        conn.close()
 
 
 command = [

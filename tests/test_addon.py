@@ -1,3 +1,4 @@
+import runpy
 from pathlib import Path
 
 import yaml
@@ -76,6 +77,10 @@ def test_personal_deployment_option_and_logging_contract():
     log_format = (ADDON / "gunicorn.conf.py").read_text()
     assert "%(U)s" in log_format
     assert "%(r)s" not in log_format
-    # Never pool a keep-alive connection the server may close later: the
-    # Music Assistant push POST is not retried by aiohttp (issue #55).
-    assert "keepalive = 0" in log_format
+
+
+def test_gunicorn_disables_keepalive():
+    # Parse the effective config: a commented-out zero must not pass while a
+    # live assignment sets keepalive to something else (issue #55).
+    config = runpy.run_path(str(ADDON / "gunicorn.conf.py"))
+    assert config["keepalive"] == 0
