@@ -1,5 +1,6 @@
 """Probe real Gunicorn HTTP handling and shutdown inside a built image."""
 
+import http.client
 import json
 import os
 import subprocess
@@ -43,6 +44,20 @@ def request(path, payload=None, auth=True, extra_headers=None):
         return exc.code, exc.read().decode()
 
 
+def response_headers(path):
+    # urllib sends "Connection: close", which gunicorn echoes regardless of its
+    # own keepalive setting; ask for a persistent connection so the response
+    # header reflects the server's configuration (keepalive = 0 -> close).
+    conn = http.client.HTTPConnection("127.0.0.1", 5000, timeout=6)
+    try:
+        conn.request("GET", path, headers={"Connection": "keep-alive"})
+        response = conn.getresponse()
+        response.read()
+        return response.headers
+    finally:
+        conn.close()
+
+
 command = [
     "/app/venv/bin/gunicorn",
     "--workers",
@@ -82,6 +97,8 @@ try:
         )
     else:
         assert request("/health", auth=False) == (200, '{"status":"ok"}\n')
+        # keepalive = 0: no pooled connection can outlive the server's view of it.
+        assert response_headers("/health").get("Connection", "").lower() == "close"
         assert request("/alexa/intents")[0] == 200
         assert request("/ma/latest-url")[0] == 404
         status, body = request(
