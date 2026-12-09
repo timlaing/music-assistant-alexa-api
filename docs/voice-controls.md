@@ -8,7 +8,7 @@ title: Voice controls and Echo Show
 
 ## Optional Music Assistant control API
 
-Set **Music Assistant API URL** (normally `http://<MA-LAN-IP>:8095`) and **Music Assistant access token** under **Advanced connection settings** on **Web UI → Setup → Application settings**. They are optional for basic playback and distinct from the public stream URL.
+Set **Music Assistant API URL** (normally `http://<MA-LAN-IP>:8095`) and **Music Assistant access token** in the **Music Assistant control API** section of **Web UI → Setup → Application settings**. They are optional for basic playback and distinct from the public stream URL.
 
 Without them:
 

@@ -22,7 +22,7 @@ Open **Web UI → Setup** to edit settings. Values are stored privately in `/dat
 | **Music Assistant access token**           | Access token for the Music Assistant API. Distinct from the add-on API credentials.                                                                         | No       |
 | **Show artwork and controls on Echo Show** | Opts into APL artwork and controls on Echo Show devices. Off by default.                                                                                    | No       |
 
-Optional entries are under **Advanced connection settings** on the Application settings step; the Echo Show option is on the Personal skill step under **Advanced skill settings**.
+The Music Assistant API URL and access token sit in the **Music Assistant control API** section of the Application settings step; stream validation is under **Advanced connection settings**. The Echo Show option is on the Personal skill step under **Advanced skill settings**.
 
 The skill certificate type and the LWA client ID/secret are managed by the [Skill setup](setup.md) flow.
 
