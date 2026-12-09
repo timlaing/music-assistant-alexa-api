@@ -1,0 +1,79 @@
+---
+title: Troubleshooting
+---
+
+# Troubleshooting
+
+[← Documentation index](index.md)
+
+## Start here: every check is the add-on's view
+
+Status-page checks run from the add-on's own network position. They prove the add-on, its proxy and Music Assistant are wired together - they cannot prove the path an Echo takes. Only a test on a real device does, which is why all checks can pass while playback still fails.
+
+- `Stream host: HTTPS reachable (HTTP 404)` on the bare origin is expected and healthy: Music Assistant has no route at `/`, so a 404 proves TLS and routing work.
+- A red **502** instead means the proxy accepted the connection but could not reach Music Assistant.
+- **Unknown** Music Assistant API checks mean the control API URL and token are not set - see [Voice controls](voice-controls.md).
+
+## Which failure is this?
+
+| What you see                                                                                                                                                                      | Failure class                                                                                                                                        | What to do                                                                                                                                                                                                  |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Amazon consent succeeds but the add-on stays disconnected (`connected = false`, null `vendor_id`/`skill_id`), and **Connect to Amazon** reports a Nabu Casa or public-URL problem | The public hostname does not route `/ma-alexa-skill/` back to the add-on - a Nabu Casa-only URL, a missing proxy location, or a login layer in front | Put a public HTTPS proxy in front per [Networking](networking.md); Nabu Casa cannot do it. Save it as the skill endpoint, update the LWA **Allowed Return URL**, and connect again.                         |
+| The skill logs HTTP 200, but Alexa fails at `offsetInMilliseconds: 0` (often `MEDIA_ERROR_SERVICE_UNAVAILABLE`), every status check is green and the log has no 404               | The Echo's fetch path: proxy, DNS or a CDN/WAF in front                                                                                              | Work the sequence below, then [Isolate the broken hop](#isolate-the-broken-hop).                                                                                                                            |
+| Playback works, then fails after an idle period; the add-on log shows `Audio URL returned HTTP 404`                                                                               | Stale one-shot `/flow/` URL                                                                                                                          | Recent skill versions ask Music Assistant to resume the player for a fresh URL. If the 404 persists, check the stream route ([Networking](networking.md)) and step 3 below.                                 |
+| The first play after an idle period fails ("The command to the player failed"), the second works                                                                                  | A pooled keep-alive connection closed by the server; aiohttp does not retry the POST                                                                 | Update to add-on **1.3.12+** (responses close connections) and Music Assistant **2.11+** (retries the push once). The `players/cmd/play_pause` variant goes to Amazon via alexapy, upstream of this add-on. |
+
+## The skill answers but the Echo stays silent
+
+Music Assistant shows the track as playing, the add-on logs HTTP 200 for the `PlayAudio` request, and Alexa still fails with `MEDIA_ERROR_SERVICE_UNAVAILABLE` at offset 0. Work through these in order:
+
+1. **Read what Alexa actually did.** In the Alexa app, open **Alexa Privacy → Review Alexa History** and find the invocation. A request that never appears there never reached the add-on - either the invocation name does not match what Music Assistant says (step 2), or it was lost in DNS, TLS or proxy routing.
+2. **Check the invocation name.** Music Assistant starts playback with a scripted voice command addressing the skill's invocation name - `music assistant` in every locale for current releases. A skill deployed with an older name (for example `<language> radio`) never matches. In **Skill setup**, select **Review settings** then **Deploy approved settings** to adopt the bundled model, and relearn the launch phrase. The status page's **Invocation name** check compares the deployed name with Music Assistant's start command for the configured locale.
+3. **Confirm the stream URL is still live.** Music Assistant's `/flow/` queue URLs are one-shot: once a flow session has streamed to the end, the stored URL returns 404. Current skill versions validate a stored URL before handing it to Alexa and ask Music Assistant to resume the player for a fresh one. An add-on log line `Audio URL returned HTTP 404` means the stored URL was dead and no replacement was pushed.
+4. **Check reachability colours honestly.** Test a real audio URL as well as the bare origin - see the note at the top.
+5. **Beware split-horizon DNS.** If a local resolver - AdGuard Home, Pi-hole, router DNS - rewrites the public hostname to a LAN address, every add-on check resolves internally and tests only the LAN loopback. The checks can be fully green while the Echo's path (public DNS → home IP → router hairpin/NAT-loopback) is broken, and the skill endpoint still works because Alexa's POSTs arrive from Amazon over the public path, bypassing the rewrite ([#40](https://github.com/timlaing/music-assistant-alexa-api/issues/40)). **Check:** the AdGuard query log during a failed playback. **Fix:** point the Echo at the rewriting resolver, enable hairpin/NAT-loopback on the router, or add a local DNS/host entry for the device.
+6. **Verify the proxy forwards full stream paths.** `/flow/`, `/pluginsource/`, `/source/`, `/announcement/`, `/imageproxy/` and `/single/` must preserve their full paths to port **8097**. A location that strips a prefix, or one that exists only for the skill route, silently breaks audio while the skill endpoint stays healthy.
+7. **Trust the proxy's client address.** If requests cross a reverse proxy, Home Assistant must trust its `X-Forwarded-For` header or proxied requests are rejected. See the [NGINX example](nginx-ha-ssl-proxy/).
+8. **Collect logs for a report.** The add-on log around the failed request, the proxy error log for the same seconds and the Alexa History entry are usually enough. The skill's diagnostics download adds its configuration and the read-only Music Assistant channel checks. Logs can be shared privately on Discord (timlaing).
+
+## Isolate the broken hop
+
+When the sequence above has ruled everything out, three tests separate the remaining causes (all from closing [#40](https://github.com/timlaing/music-assistant-alexa-api/issues/40), where a correct proxy and green checks hid a fault on the device path):
+
+1. **Does the Echo's request reach you at all?** Start a failing playback and watch the proxy access log at that moment (the NGINX add-on writes it to its log; add `access_log /dev/stdout;` to the stream location if needed). No `GET /flow/…` line means the Echo never reached your proxy - the fault is DNS, hairpin/NAT-loopback or a CDN challenge in front. A `200` line means it arrived and was served, so the problem is in the response. An error status points at the proxy → Music Assistant hop.
+2. **Fetch the failing URL from outside your LAN.** Copy the `/flow/…` URL from the log and, on mobile data rather than Wi-Fi:
+
+   ```bash
+   curl -N -o /dev/null -w '%{http_code} %{size_download}\n' '<flow-url>'
+   ```
+
+   Bytes should download and `size_download` should keep climbing. A headers-only `200` with a stalled transfer means something between the origin and the internet is buffering or challenging the stream.
+
+3. **Test hairpin/NAT-loopback explicitly.** From a LAN device, resolve the public hostname to your home public IP instead:
+
+   ```bash
+   curl --resolve <host>:443:<home-public-ip> https://<host>/<path>
+   ```
+
+   Many routers do not loop LAN→WAN→LAN traffic back - exactly the gap a local DNS rewrite hides from every other check.
+
+**Fastest confirmation:** if test 1 shows no line from the Echo, point the Echo at the resolver that rewrites the hostname to your LAN address (or add a local DNS/host entry) and retry. Playback starting immediately proves the diagnosis.
+
+## Cloudflare or another CDN/WAF in front
+
+A CDN/WAF between Amazon and your skill or stream host can break audio while the skill stays healthy ([#40](https://github.com/timlaing/music-assistant-alexa-api/issues/40)):
+
+1. **Edge caching of `.mp3`.** Music Assistant's `/flow/<…>/<player>.mp3` URLs match Cloudflare's default cacheable extension list, so the edge can cache a live one-shot stream and replay a stale copy. Check the `cf-cache-status` header on a flow URL: it must be `DYNAMIC` or `MISS`, never `HIT`.
+2. **Bot Fight Mode, security level and WAF rules.** These can answer Amazon's server-side fetches with an HTML/JS challenge (403/503) instead of audio. The Echo cannot execute the challenge, and the failure looks identical to `MEDIA_ERROR_SERVICE_UNAVAILABLE` at offset 0.
+3. **Certificate type.** With a Cloudflare edge certificate, select **Trusted sub-domain** in **Skill setup**; the plain **Trusted** option left the simulator unable to reach the skill in #40. Redeploy after changing it.
+
+**Bypass recipe.** Grey-cloud (DNS-only) the stream host so audio bypasses the edge, or exclude `/flow/` from cache and challenge rules.
+
+### Cloudflare Tunnel specifics
+
+- **Tunneled hostnames are always proxied.** The DNS record must stay orange-clouded, so the grey-cloud bypass is unavailable. Use exclusions instead: a Cache Rule bypassing `/flow/`, `/pluginsource/`, `/source/`, `/announcement/` and `/imageproxy/`, and a WAF skip rule (or Bot Fight Mode off) for the skill and stream hostnames.
+- **A tunnel removes port forwarding and NAT-loopback from the path.** Alexa's POSTs and the Echo's audio fetch reach the edge, and `cloudflared` dials out to your network - so a setup whose router cannot hairpin works over a tunnel where direct port forwarding does not.
+- **Route paths with a proxy, not `cloudflared` alone.** `cloudflared` ingress rules match paths but never rewrite them, so the `/ma-alexa-skill/` prefix cannot be stripped on the way to the add-on. Keep the tunnel in front of NPM (or the NGINX SSL proxy) and reuse the [location table](networking.md#shared-hostname).
+- **Diagnose on both sides:** the `cloudflared` access log shows whether the edge delivered the request and what the origin answered; the proxy log shows whether the Echo's `GET /flow/…` arrived.
+
+See the [Cloudflare Tunnel example](cloudflare-tunnel/) for a worked configuration.
