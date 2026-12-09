@@ -43,6 +43,11 @@ def request(path, payload=None, auth=True, extra_headers=None):
         return exc.code, exc.read().decode()
 
 
+def response_headers(path):
+    with urllib.request.urlopen("http://127.0.0.1:5000" + path, timeout=6) as response:
+        return response.headers
+
+
 command = [
     "/app/venv/bin/gunicorn",
     "--workers",
@@ -82,6 +87,8 @@ try:
         )
     else:
         assert request("/health", auth=False) == (200, '{"status":"ok"}\n')
+        # keepalive = 0: no pooled connection can outlive the server's view of it.
+        assert response_headers("/health").get("Connection", "").lower() == "close"
         assert request("/alexa/intents")[0] == 200
         assert request("/ma/latest-url")[0] == 404
         status, body = request(

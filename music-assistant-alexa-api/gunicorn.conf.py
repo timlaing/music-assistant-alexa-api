@@ -3,14 +3,16 @@
 import signal
 import sys
 
-# aiohttp's default connection pool keeps idle connections for 15s, while
-# gunicorn's default keepalive is only 2s. A request (especially a POST,
-# which aiohttp never retries) on a pooled connection gunicorn already
-# closed fails with "Server disconnected" or "Connection reset by peer" -
-# seen as first-attempt playback failures from Music Assistant, where the
-# retry on a fresh connection succeeds (issue #55). 75s exceeds any client
-# pool timeout.
-keepalive = 75
+# keepalive=0 makes gunicorn force every response closed ("Connection: close"),
+# so a client never pools a keep-alive connection the server may close later.
+# Music Assistant POSTs /ma/push-url over its shared aiohttp pool, and aiohttp
+# never retries a POST on a fresh connection: a pooled connection closed by the
+# server surfaces as first-attempt playback failures - "Server disconnected" or
+# "Connection reset by peer" (issue #55). A keepalive timeout only narrows that
+# race (75s was tried in 1.3.6 and did not eliminate it); upstream Music
+# Assistant now also retries the push once (music-assistant/server#8697, in
+# 2.11). Requests here are short and infrequent, so closing each is cheap.
+keepalive = 0
 
 
 def worker_exit(_server, _worker):
