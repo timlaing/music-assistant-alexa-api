@@ -68,4 +68,4 @@ A Cloudflare Tunnel in front of NPM works and removes port forwarding and NAT-lo
 
 ## Trusting a reverse proxy
 
-If requests traverse a reverse proxy, Home Assistant must trust its `X-Forwarded-For` header or proxied requests are rejected. The [NGINX example](nginx-ha-ssl-proxy/) shows the `use_x_forwarded_for` and `trusted_proxies` ranges one setup needed.
+The add-on itself trusts one `X-Forwarded-*` layer (Flask `ProxyFix`), so the documented skill and stream routes need no extra Home Assistant settings. If your proxy also forwards requests to **Home Assistant itself** - for example the web interface behind the NGINX SSL proxy - Home Assistant needs `use_x_forwarded_for: true` and its `trusted_proxies` list, or those proxied requests are rejected. The [NGINX example](nginx-ha-ssl-proxy/) shows the ranges one setup needed.

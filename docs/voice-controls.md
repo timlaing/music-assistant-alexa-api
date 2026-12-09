@@ -8,7 +8,7 @@ title: Voice controls and Echo Show
 
 ## Optional Music Assistant control API
 
-Set **Music Assistant Control API URL** (normally `http://<MA-LAN-IP>:8095`) and **Music Assistant API Token** in **Web UI → Setup → Application settings**. They are optional for basic playback and distinct from the public stream URL.
+Set **Music Assistant API URL** (normally `http://<MA-LAN-IP>:8095`) and **Music Assistant access token** under **Advanced connection settings** on **Web UI → Setup → Application settings**. They are optional for basic playback and distinct from the public stream URL.
 
 Without them:
 
@@ -19,7 +19,7 @@ Without them:
 
 ## Map Echo devices to players
 
-Open `/devices`, trigger a skill request from each Echo, and pair its opaque Alexa device ID with the actual Music Assistant **player_id** - not the player display name. Mappings persist at `/data/device_players.json` across add-on upgrades.
+From the add-on Web UI, open the **Devices** page, trigger a skill request from each Echo, and pair its opaque Alexa device ID with the actual Music Assistant **player_id** - not the player display name. Mappings persist at `/data/device_players.json` across add-on upgrades.
 
 With a mapping in place:
 
@@ -28,7 +28,7 @@ With a mapping in place:
 
 ## Echo Show display
 
-Set **Enable Echo Show Display** to opt into APL artwork and controls. It defaults to false and applies to Echo Show devices only.
+Select **Show artwork and controls on Echo Show** on the **Personal skill** step to opt into APL artwork and controls. It is off by default and applies to Echo Show devices only.
 
 ## Stream URL validation
 

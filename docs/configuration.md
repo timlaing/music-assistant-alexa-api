@@ -10,17 +10,19 @@ Open **Web UI → Setup** to edit settings. Values are stored privately in `/dat
 
 ## Application settings
 
-| Setting                             | Description                                                                                                                                                 | Required |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| **Music Assistant Hostname**        | Public HTTPS base URL for Music Assistant streams and local artwork. Required when Music Assistant supplies internal stream URLs.                           | Yes      |
-| **Alexa Skill Hostname**            | Optional public HTTPS skill endpoint override. Blank defaults to the public audio URL origin plus `/ma-alexa-skill/`.                                       | No       |
-| **API Username**                    | Username Music Assistant uses for this API. Defaults to `ma-local-alexa-api`.                                                                               | Yes      |
-| **API Password**                    | Password for this API. A random value is generated when left empty; use **Show current API password** to copy it.                                           | No       |
-| **Alexa Skill Locale**              | Locale used by guided setup. Defaults to `en-US`; it must match the locale registered to your Echo devices (for example `en-GB` for UK-registered devices). | No       |
-| **Skip Stream URL Validation**      | Skips only the server-side stream reachability check when local routing prevents it. Alexa still needs public HTTPS access.                                 | No       |
-| **Music Assistant Control API URL** | Optional local Music Assistant API URL, normally `http://<MA-LAN-IP>:8095`, for mapped voice controls.                                                      | No       |
-| **Music Assistant API Token**       | Access token for the Music Assistant control API. Distinct from the add-on API credentials.                                                                 | No       |
-| **Enable Echo Show Display**        | Opts into APL artwork and controls on Echo Show devices. Defaults to false.                                                                                 | No       |
+| Setting                                    | Description                                                                                                                                                 | Required |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| **Public audio URL**                       | Public HTTPS base URL for Music Assistant streams and local artwork. Required when Music Assistant supplies internal stream URLs.                           | Yes      |
+| **Public skill endpoint**                  | Optional public HTTPS skill endpoint override. Blank defaults to the public audio URL origin plus `/ma-alexa-skill/`.                                       | No       |
+| **API username**                           | Username Music Assistant uses for this API. Defaults to `ma-local-alexa-api`.                                                                               | Yes      |
+| **Replace API password**                   | Password for this API. A random value is generated when left empty; use **Show saved password** to copy it.                                                 | No       |
+| **Alexa language**                         | Locale used by guided setup. Defaults to `en-US`; it must match the locale registered to your Echo devices (for example `en-GB` for UK-registered devices). | No       |
+| **Skip stream URL validation**             | Skips only the server-side stream reachability check when local routing prevents it. Alexa still needs public HTTPS access.                                 | No       |
+| **Music Assistant API URL**                | Optional local Music Assistant API URL, normally `http://<MA-LAN-IP>:8095`, for mapped voice controls.                                                      | No       |
+| **Music Assistant access token**           | Access token for the Music Assistant API. Distinct from the add-on API credentials.                                                                         | No       |
+| **Show artwork and controls on Echo Show** | Opts into APL artwork and controls on Echo Show devices. Off by default.                                                                                    | No       |
+
+Optional entries are under **Advanced connection settings** on the Application settings step; the Echo Show option is on the Personal skill step under **Advanced skill settings**.
 
 The skill certificate type and the LWA client ID/secret are managed by the [Skill setup](setup.md) flow.
 
