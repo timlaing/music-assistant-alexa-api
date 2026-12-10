@@ -3,7 +3,8 @@
 A tested example of proxying the Music Assistant Alexa API add-on through the
 [NGINX Home Assistant SSL proxy](https://github.com/home-assistant/addons/tree/master/nginx_proxy)
 add-on. This is the plain-YAML alternative to Nginx Proxy Manager described in
-the add-on README's routing table; the maintainer runs this configuration.
+the [Networking and reverse proxy](../networking.md) routing table; the
+maintainer runs this configuration.
 
 Two files:
 

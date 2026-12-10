@@ -11,7 +11,7 @@ Cloudflare reports in [#40](https://github.com/timlaing/music-assistant-alexa-ap
   DuckDNS (2026-10-22).
 
 The maintainer does not run this topology. The routing below reuses the tested
-location table from the [main README](../../README.md#streams-and-nginx-proxy-manager);
+location table from [Networking and reverse proxy](../networking.md);
 what is tunnel-specific is called out here.
 
 ## Why use a tunnel
@@ -78,8 +78,9 @@ location table above already does.
    ```
 
    `cloudflared` preserves the incoming `Host` header, so NPM needs the proxy
-   host for `streams.example.com` with the custom locations from the main
-   README (skill prefix stripped to `:5000`, stream paths preserved to `:8097`).
+   host for `streams.example.com` with the custom locations from
+   [Networking and reverse proxy](../networking.md) (skill prefix stripped to
+   `:5000`, stream paths preserved to `:8097`).
    The dashboard's **Public hostname** route creates the same mapping without a
    config file.
 
