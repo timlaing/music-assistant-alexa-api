@@ -78,7 +78,7 @@ for a standalone nginx install instead of the add-on.
 
 ## Add-on and Music Assistant settings
 
-- **Music Assistant Alexa API → Setup**: set _Music Assistant Hostname_ to
+- **Music Assistant Alexa API → Setup**: set _Public audio URL_ to
   the public audio origin (`music.example.com`). The skill endpoint correctly
   defaults to `https://music.example.com/ma-alexa-skill/`.
 - **Music Assistant Alexa provider**: _API URL_ is either the LAN address

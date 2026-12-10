@@ -7,11 +7,11 @@ Playback requires public HTTPS access to the skill endpoint and the audio stream
 ## How to use
 
 1. Open **Web UI → Setup**, configure the public audio URL and save. The **Public skill endpoint** field sits alongside it and defaults to the audio URL's origin plus `/ma-alexa-skill/`; override it only when the skill is served from a different public host than your streams, and save it before copying the callback URL on the next step.
-2. Save the API credentials and `locale` (default `en-US`); use **Show current API password** to copy the generated password into Music Assistant. The locale must match the locale registered to your Echo devices — for example `en-GB` for UK-registered devices — or Alexa rejects requests sent with an unexpected locale.
+2. Save the API credentials and `locale` (default `en-US`); use **Show saved password** to copy the generated password into Music Assistant. The locale must match the locale registered to your Echo devices — for example `en-GB` for UK-registered devices — or Alexa rejects requests sent with an unexpected locale.
 3. Follow [Skill Setup](https://timlaing.github.io/music-assistant-alexa-api/setup.html): register the LWA security profile using Setup's callback URL, connect Amazon, select or create your personal skill, review and deploy. Manual skill/model configuration in the Alexa Developer Console is unnecessary.
 4. In Music Assistant's Alexa provider, set **API URL** to the add-on LAN base URL, such as `http://<HA-LAN-IP>:5000`, without `/ma`, and provide the add-on Basic Auth credentials.
 
-Edit application settings on **Web UI → Setup**. API credentials and the optional Music Assistant control settings are on the **Application settings** step; troubleshooting controls are grouped under **Advanced settings** there. Legacy Supervisor fields are migration-only after upgrade.
+Edit application settings on **Web UI → Setup**. API credentials are on the **Application settings** step, the optional Music Assistant control settings have their own **Music Assistant control API** section there, and troubleshooting controls are grouped under **Advanced connection settings**. Legacy Supervisor fields are migration-only after upgrade.
 
 ## Configuration
 
@@ -48,6 +48,7 @@ For a shared public hostname, configure these NPM custom locations. Stream route
 | `/source/`         | `http://<MA-LAN-IP>:8097` | Preserve the full path.                               | Live sources, including iPhone audio via AirPlay Receiver.                  |
 | `/announcement/`   | `http://<MA-LAN-IP>:8097` | Preserve the full path.                               | Announcement audio using this route.                                        |
 | `/imageproxy/`     | `http://<MA-LAN-IP>:8097` | Preserve the full path.                               | Music Assistant artwork.                                                    |
+| `/single/`         | `http://<MA-LAN-IP>:8097` | Preserve the full path.                               | Music Assistant single-player stream URLs.                                  |
 | `/alexa/`          | `http://<HA-LAN-IP>:5000` | Preserve the full path, including `/alexa/intents`.   | Only if Music Assistant's Alexa provider API URL uses this public hostname. |
 | `/ma/`             | `http://<HA-LAN-IP>:5000` | Preserve the full path, including `/ma/push-url`.     | Only if Music Assistant's Alexa provider API URL uses this public hostname. |
 

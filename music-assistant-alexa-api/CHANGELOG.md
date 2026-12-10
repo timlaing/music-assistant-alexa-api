@@ -1,5 +1,10 @@
 <!-- https://developers.home-assistant.io/docs/add-ons/presentation#keeping-a-changelog -->
 
+## 1.3.13
+
+- Documentation accuracy follow-up to #111: use the Setup page's actual control labels, add the missing `/single/` stream route to the proxy table, clarify that Bot Fight Mode is zone-wide (a WAF skip rule does not bypass it), and stop presenting Music Assistant's API port 8095 as part of the public audio requirement.
+- The bundled skill remains at `v1.6.10`; no skill redeployment is required for this release.
+
 ## 1.3.12
 
 - Serve every response with `Connection: close` (gunicorn `keepalive = 0`) so clients never reuse a pooled keep-alive connection the add-on has already closed. This removes the remaining add-on-facing first-attempt `Server disconnected` playback failures in #55; the 1.3.6 keepalive raise narrowed the race but did not eliminate it. Music Assistant's own retry of the push ships in MA 2.11 ([server#8697](https://github.com/music-assistant/server/pull/8697)). The `players/cmd/play_pause` variant goes to Amazon via alexapy and is unaffected.
