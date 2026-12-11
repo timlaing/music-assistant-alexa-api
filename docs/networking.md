@@ -9,9 +9,9 @@ title: Networking and reverse proxy
 Alexa needs public HTTPS access to two things:
 
 - the **skill endpoint** (signed POSTs from Amazon, and the Amazon setup callback), served by this add-on on port **5000**;
-- the **audio streams**, served by Music Assistant on port **8097** (plus **8095** for its web API).
+- the **audio streams**, served by Music Assistant on port **8097**.
 
-Only your proxy's HTTPS port should be exposed to the internet. Keep add-on **5000** and Music Assistant **8097/8095** internal - direct internet forwarding of those ports is unnecessary.
+Only your proxy's HTTPS port should be exposed to the internet. Keep add-on **5000** and Music Assistant **8097** (and its API on **8095**) internal - direct internet forwarding of those ports is unnecessary.
 
 ## Recommended layout: Nginx Proxy Manager
 

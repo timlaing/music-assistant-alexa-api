@@ -14,7 +14,7 @@ Configure the public HTTPS skill and audio routes first - see [Networking and re
 
 ## 2. Application settings
 
-In **Application settings**, enter the public audio URL and save. In **Credentials**, set or reveal the API username/password that Music Assistant will use.
+In **Application settings**, enter the public audio URL and save. In **API credentials**, set or reveal the API username/password that Music Assistant will use.
 
 The **Public skill endpoint** defaults to the audio URL's origin plus `/ma-alexa-skill/`. Override it only when the skill is served from a different public host than your streams - for example streams on `https://streams.example.com` but the skill on `https://alexa.example.com`. Save the endpoint before continuing: the callback URL in the next step is derived from it.
 
@@ -53,7 +53,7 @@ Select **Review settings**, check the skill ID/name, endpoint, locale, certifica
 In Music Assistant's Alexa player provider:
 
 - **API URL**: `http://<HA-LAN-IP>:5000` (without `/ma`)
-- **Basic Auth**: the add-on API username and password from **Setup → Credentials**
+- **Basic Auth**: the add-on API username and password from **Setup → API credentials**
 
 Return to **Status** to check URL reachability, then start playback in Music Assistant and address your Echo with the skill's displayed invocation name - `music assistant` in every locale for current releases.
 
