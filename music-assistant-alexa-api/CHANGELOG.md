@@ -1,9 +1,14 @@
 <!-- https://developers.home-assistant.io/docs/add-ons/presentation#keeping-a-changelog -->
 
-## 1.3.13
+## 2026.12.0
 
+- The bundled skill moves to the cosign-signed `ghcr.io/timlaing/music-assistant-skill:v2026.12.0` image, and the add-on adopts the same calendar version so a matching add-on/skill pair is obvious.
+- English voice control: the en-AU, en-CA, en-GB and en-IN interaction models now include the en-US voice-control intents while keeping each locale's extra samples; utterances that mapped to two intents were removed (skill #96).
+- Music search asks the Music Assistant library first and only falls back to online providers when nothing matches, so a slow or rate-limited provider no longer times out local tracks.
+- Plain song requests no longer build an automatic radio mix, so playback starts without waiting on mix generation.
+- Pause and Stop answer Alexa immediately instead of waiting for the Music Assistant round trip.
+- The skill fails fast when the public OAuth callback cannot reach the add-on (add-on #92).
 - Documentation accuracy follow-up to #111: use the Setup page's actual control labels, add the missing `/single/` stream route to the proxy table, clarify that Bot Fight Mode is zone-wide (a WAF skip rule does not bypass it), and stop presenting Music Assistant's API port 8095 as part of the public audio requirement.
-- The bundled skill remains at `v1.6.10`; no skill redeployment is required for this release.
 
 ## 1.3.12
 
