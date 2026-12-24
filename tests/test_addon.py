@@ -23,6 +23,10 @@ def test_addon_option_contract():
     assert "PORT=5000" in entrypoint
     assert "bashio::addon.port" not in entrypoint
     assert "--workers 1 --worker-class gthread --threads 8" in entrypoint
+    assert '--bind "0.0.0.0:${PORT}"' in entrypoint
+    assert '--bind "0.0.0.0:8099"' in entrypoint
+    assert '--bind "[::]:${PORT}"' in entrypoint
+    assert '--bind "[::]:8099"' in entrypoint
     assert "/data/.ask" in entrypoint
     assert "/data/device_players.json" in entrypoint
     assert 'log.info "Password' not in entrypoint
@@ -74,6 +78,8 @@ def test_personal_deployment_option_and_logging_contract():
     assert "bashio::config" not in entrypoint
     assert "AWS_DEFAULT_REGION" not in entrypoint
     assert "/data/skill-deployment.json" in entrypoint
+    assert '--bind "[::]:${PORT}"' in entrypoint
+    assert '--bind "[::]:8099"' in entrypoint
     log_format = (ADDON / "gunicorn.conf.py").read_text()
     assert "%(U)s" in log_format
     assert "%(r)s" not in log_format

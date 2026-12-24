@@ -1,7 +1,28 @@
 """Stop deployment jobs without replacing Gunicorn worker signal handlers."""
 
 import signal
+import socket
 import sys
+
+# Gunicorn does not set IPV6_V6ONLY on its IPv6 listeners. On Linux the
+# default is dual-stack, so an [::] bind also claims the matching IPv4 port
+# and collides with the explicit IPv4 binds in the entrypoint (issue #120).
+# Force IPv6-only listeners so IPv4 and IPv6 can be bound side by side.
+try:
+    import gunicorn.sock as _gunicorn_sock
+
+    _original_tcp6_set_options = _gunicorn_sock.TCP6Socket.set_options
+
+    def _ipv6_only_set_options(self, sock, bound=False):
+        try:
+            sock.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 1)
+        except (AttributeError, OSError):
+            pass
+        return _original_tcp6_set_options(self, sock, bound=bound)
+
+    _gunicorn_sock.TCP6Socket.set_options = _ipv6_only_set_options
+except (ImportError, AttributeError):  # pragma: no cover - gunicorn not importable
+    pass
 
 # keepalive=0 makes gunicorn force every response closed ("Connection: close"),
 # so a client never pools a keep-alive connection the server may close later.
