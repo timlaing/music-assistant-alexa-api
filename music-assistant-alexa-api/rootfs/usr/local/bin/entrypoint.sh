@@ -20,5 +20,10 @@ export HA_INGRESS_ENABLED=true
 # as a single worker to keep push and playback requests consistent.
 # Dual-stack listeners: IPv4 plus IPv6 (issue #120). The IPv6 sockets are
 # forced IPv6-only in gunicorn.conf.py so they do not collide with the IPv4
-# binds on Linux.
-exec /app/venv/bin/gunicorn --config /app/gunicorn.conf.py --workers 1 --worker-class gthread --threads 8 --access-logfile - --error-logfile - --capture-output app:app --chdir /app/src --bind "0.0.0.0:${PORT}" --bind "0.0.0.0:8099" --bind "[::]:${PORT}" --bind "[::]:8099"
+# binds on Linux. IPv6 binds are added only when the kernel exposes IPv6
+# (issue #120 review): on IPv6-disabled hosts, binding [::] would make gunicorn
+# exit before serving IPv4.
+if [ -r /proc/net/if_inet6 ] && [ -s /proc/net/if_inet6 ]; then
+  exec /app/venv/bin/gunicorn --config /app/gunicorn.conf.py --workers 1 --worker-class gthread --threads 8 --access-logfile - --error-logfile - --capture-output app:app --chdir /app/src --bind "0.0.0.0:${PORT}" --bind "0.0.0.0:8099" --bind "[::]:${PORT}" --bind "[::]:8099"
+fi
+exec /app/venv/bin/gunicorn --config /app/gunicorn.conf.py --workers 1 --worker-class gthread --threads 8 --access-logfile - --error-logfile - --capture-output app:app --chdir /app/src --bind "0.0.0.0:${PORT}" --bind "0.0.0.0:8099"
