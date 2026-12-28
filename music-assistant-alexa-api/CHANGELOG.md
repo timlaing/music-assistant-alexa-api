@@ -1,5 +1,12 @@
 <!-- https://developers.home-assistant.io/docs/add-ons/presentation#keeping-a-changelog -->
 
+## 2026.12.1
+
+- Update the bundled cosign-signed skill image to `v2026.12.3` (#119, #118): Echo Show now displays native now-playing metadata (title, artist/album, cover artwork) via `AudioItemMetadata` on `AudioPlayer.Play` with APL off, and the Music Assistant 2.11 live-page stream and transport-control contract is restored.
+- Add opt-in HTTPS artwork proxy via the skill, configurable Alexa invocation name, and deployed skill ID reporting.
+- Trim and validate `api_username` to prevent leading-whitespace HTTP 401 errors, and fix `HELP_MSG` formatting and Alexa+ accounts.
+- The APL `Video` path still drops Music Assistant's unbounded live MP3 flow stream on some Echo Show devices (#118); leave **Show artwork and controls on Echo Show** off unless testing APL.
+
 ## 2026.12.0
 
 - The bundled skill moves to the cosign-signed `ghcr.io/timlaing/music-assistant-skill:v2026.12.0` image, and the add-on adopts the same calendar version so a matching add-on/skill pair is obvious.
