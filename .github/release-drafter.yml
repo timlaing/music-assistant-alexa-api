@@ -59,9 +59,11 @@ autolabeler:
   - label: maintenance
     files: ['.github/workflows/**', '.github/dependabot*']
     title: ['/^(ci|chore)(\(.+\))?:/i']
-change-template: '- $TITLE (#$NUMBER) @$AUTHOR'
+change-template: '- $CHANGE_TITLE ($CHANGE_REFERENCE) $CHANGE_AUTHORS'
 change-title-escapes: '\<*_&'
 no-changes-template: '* No notable changes in this release.'
+exclude-contributors:
+  - 'dependabot[bot]'
 sort-by: title
 sort-direction: ascending
 template: |
