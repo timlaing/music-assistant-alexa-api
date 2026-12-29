@@ -1,5 +1,12 @@
 <!-- https://developers.home-assistant.io/docs/add-ons/presentation#keeping-a-changelog -->
 
+## 2026.12.2
+
+- Update the bundled cosign-signed skill image to `v2026.12.5` (#114, #119): Echo Show now-playing metadata via `AudioItemMetadata` and the `es-US` locale are included alongside the latest APL and voice-model fixes.
+- APL artwork improvements: drive the now-playing slider from Music Assistant track timing, preserve external HTTPS artwork hosts during URL normalization, blur and dim background artwork for text legibility, and clear cover/background images when no artwork is available.
+- Restore full English voice-search interaction models and handle null or non-dict `nameByLocale` values cleanly; document per-device Music Assistant user routing and audiobook voice playback.
+- The APL `Video` path still drops Music Assistant's unbounded live MP3 flow stream on some Echo Show devices (#118); leave **Show artwork and controls on Echo Show** off unless testing APL.
+
 ## 2026.12.1
 
 - Update the bundled cosign-signed skill image to `v2026.12.3` (#119, #118): Echo Show now displays native now-playing metadata (title, artist/album, cover artwork) via `AudioItemMetadata` on `AudioPlayer.Play` with APL off, and the Music Assistant 2.11 live-page stream and transport-control contract is restored.
