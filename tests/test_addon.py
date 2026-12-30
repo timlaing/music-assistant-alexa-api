@@ -73,16 +73,30 @@ def test_personal_deployment_option_and_logging_contract():
     )
     assert "8099/tcp" not in config["ports"]
     assert "webui" not in config
+    # The Alexa skill ID is chosen in Web UI -> Setup and enforced from
+    # /data/skill-access.json, not via a Supervisor option or SKILL_ID env.
+    assert "skill_id" not in config["schema"]
+    assert "skill_id" not in config["options"]
     entrypoint = (ADDON / "rootfs/usr/local/bin/entrypoint.sh").read_text()
     assert "/data/app-settings.json" in entrypoint
     assert "bashio::config" not in entrypoint
     assert "AWS_DEFAULT_REGION" not in entrypoint
+    assert "SKILL_ID" not in entrypoint
     assert "/data/skill-deployment.json" in entrypoint
     assert '--bind "[::]:${PORT}"' in entrypoint
     assert '--bind "[::]:8099"' in entrypoint
     log_format = (ADDON / "gunicorn.conf.py").read_text()
     assert "%(U)s" in log_format
     assert "%(r)s" not in log_format
+
+
+def test_skill_id_restriction_is_documented_as_ui_selected():
+    docs = (ADDON / "DOCS.md").read_text()
+    site_docs = (ROOT / "docs/configuration.md").read_text()
+    for text in (docs, site_docs):
+        assert "Web UI → Setup" in text
+        assert "/data/skill-access.json" in text
+        assert "applicationId" in text
 
 
 def test_gunicorn_disables_keepalive():

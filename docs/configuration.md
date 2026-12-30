@@ -26,6 +26,10 @@ The Music Assistant API URL and access token sit in the **Music Assistant contro
 
 The skill certificate type and the LWA client ID/secret are managed by the [Skill setup](setup.md) flow.
 
+## Skill ID and endpoint access
+
+The Alexa skill ID is chosen in **Web UI → Setup** when you create or select your personal skill; there is no separate Supervisor configuration option or `SKILL_ID` environment variable to set. Setup persists the deployed skill ID in `/data/skill-deployment.json` and `/data/skill-access.json`, and the skill app checks each Alexa request's `applicationId` against that saved ID before handling it. Completing the guided skill setup therefore restricts the endpoint to your skill and rejects requests for any other skill; until setup completes, skill requests return `503`.
+
 ## Credentials
 
 - The add-on API username and password are separate from Music Assistant's own credentials. Music Assistant's Alexa player provider uses them for Basic Auth against `/ma` and `/alexa`.

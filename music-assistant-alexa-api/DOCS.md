@@ -29,6 +29,10 @@ Settings persist privately in `/data/app-settings.json`. On first start, availab
 | `ma_api_token`        | MA access token needed when the control API requires authentication. Distinct from the add-on API credentials.                                                       |
 | `enable_apl`          | opt into Echo Show artwork and controls. Defaults to false. Known issue (#118): APL can drop MA's live MP3 flow stream on some Echo Shows; leave off unless testing. |
 
+### Restricting the endpoint to your skill
+
+Your Alexa skill ID is selected in **Web UI → Setup** when you connect Amazon and create or choose your personal skill — it is not configured through a Supervisor option or a `SKILL_ID` environment variable. Setup saves the deployed skill ID in `/data/skill-deployment.json` and `/data/skill-access.json`; on every Alexa POST to `/`, the skill app compares the request's `context.System.application.applicationId` (or `session.application.applicationId`) against that saved ID and rejects requests from other skills before invoking any handler. Completing the guided skill setup is what restricts the endpoint to your skill; until then, inbound skill requests return `503`.
+
 ## Public HTTPS and Nginx Proxy Manager
 
 | Address                       | Proxy upstream            | Add-on option    |
