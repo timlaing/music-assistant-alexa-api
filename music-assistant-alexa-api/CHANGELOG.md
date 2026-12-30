@@ -1,5 +1,11 @@
 <!-- https://developers.home-assistant.io/docs/add-ons/presentation#keeping-a-changelog -->
 
+## 2026.12.4
+
+- Update the bundled cosign-signed skill image to `v2026.12.7`: Echo Show now keeps the APL session open on play so artwork and metadata refresh while streaming and on track changes (#203), flow-mode tracks get a determinate timing slider with prev/next controls instead of being treated as live streams (#202), and missing track timing from Music Assistant is recovered by querying the MA API (#204).
+- Paginate the invocations page and cap the rendered window at 100 entries; align release-drafter with CalVer.
+- Remove the stale warning about the APL `Video` path from earlier releases: audio now streams via `AudioPlayer.Play` alongside APL `RenderDocument`.
+
 ## 2026.12.3
 
 - Update the bundled cosign-signed skill image to `v2026.12.6`: APL audio now streams via `AudioPlayer.Play` alongside `RenderDocument`, one-shot Music Assistant streams are probed with `HEAD` to avoid resetting active flows, per-device metadata signatures fix APL refresh, and stream/artwork URLs are normalized consistently.

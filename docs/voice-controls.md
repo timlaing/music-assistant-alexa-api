@@ -30,7 +30,7 @@ With a mapping in place:
 
 Select **Show artwork and controls on Echo Show** on the **Personal skill** step to opt into APL artwork and controls. It is off by default and applies to Echo Show devices only.
 
-> **Known issue (#118):** with this option enabled, the APL `Video` component (ExoPlayer) can drop Music Assistant's unbounded live MP3 flow stream after a fraction of a second on some Echo Show devices, causing playback to loop/restart until Music Assistant gives up. Leave the option off (the default) unless you are testing APL. With APL off, the bundled skill `v2026.12.3` attaches `AudioItemMetadata` to `AudioPlayer.Play` so artwork and track text still appear on screen.
+> Since skill `v2026.12.6`, APL on Echo Show streams audio through `AudioPlayer.Play` alongside the APL `RenderDocument` screen rather than a hidden APL `Video` component, avoiding the earlier ExoPlayer stream-reset issue (#118). Artwork and track text are also shown with APL off via `AudioItemMetadata` on `AudioPlayer.Play`. Make sure your [proxy forwards MA stream paths without buffering](networking.md#streaming-safe-npm-settings).
 
 ## Stream URL validation
 
