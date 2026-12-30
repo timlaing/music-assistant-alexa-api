@@ -1,5 +1,12 @@
 <!-- https://developers.home-assistant.io/docs/add-ons/presentation#keeping-a-changelog -->
 
+## 2026.12.3
+
+- Update the bundled cosign-signed skill image to `v2026.12.6`: APL audio now streams via `AudioPlayer.Play` alongside `RenderDocument`, one-shot Music Assistant streams are probed with `HEAD` to avoid resetting active flows, per-device metadata signatures fix APL refresh, and stream/artwork URLs are normalized consistently.
+- Adopt the Waitress server and upstream auth hardening, resolve seven GitHub security alerts, and exclude upstream `orjson` from CI and dev installs.
+- Documentation: clarify that the UI-selected skill ID restricts the endpoint (#138) and add streaming-safe NGINX proxy settings for Music Assistant stream routes (#137).
+- The APL `Video` path can still drop Music Assistant's unbounded live MP3 flow stream on some Echo Show devices (#118); leave **Show artwork and controls on Echo Show** off unless testing APL.
+
 ## 2026.12.2
 
 - Update the bundled cosign-signed skill image to `v2026.12.5` (#114, #119): Echo Show now-playing metadata via `AudioItemMetadata` and the `es-US` locale are included alongside the latest APL and voice-model fixes.

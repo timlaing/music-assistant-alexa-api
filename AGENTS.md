@@ -36,6 +36,7 @@
 
 ## Release flow
 
+- Versions and tags use calendar versioning `YYYY.MM.N` (tag prefixed with `v`, e.g. `2026.12.3` / `v2026.12.3`): `YYYY.MM` is the release year and month, and `N` is a monotonically increasing sequential release number within that month — not the day of the month. Do not use `YYYY.MM.DD` or semantic major/minor/patch versions.
 - Use PRs and squash-merges by default. A direct, non-force push to `main`
   is permitted only when the user explicitly approves that push and its scope.
   Use the user's existing GitHub bypass permission where required; do not weaken
