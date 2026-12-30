@@ -17,17 +17,17 @@ Edit application settings on **Web UI → Setup**. API credentials are on the **
 
 Settings persist privately in `/data/app-settings.json`. On first start, available legacy add-on options and environment values are imported once; subsequent web edits take precedence after restarts. Secrets are masked and blank secret inputs retain existing values. Explicit removal is available for the optional MA token and Amazon secret. Changing API credentials requires updating Music Assistant; changing Amazon credentials requires reconnecting. Saving never deploys to Amazon.
 
-| Option                | Description                                                                                                                                                          |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ma_hostname`         | Public HTTPS base URL for Music Assistant streams and local artwork. Required when MA supplies internal stream URLs.                                                 |
-| `skill_hostname`      | Optional public HTTPS skill endpoint override; blank defaults to the public audio URL origin plus `/ma-alexa-skill/`.                                                |
-| `api_username`        | API username. Defaults to `ma-local-alexa-api`.                                                                                                                      |
-| `api_password`        | API password. A random value is generated and saved when left empty.                                                                                                 |
-| `locale`              | Alexa locale used by guided setup. Defaults to `en-US`; must match the locale registered to your Echo devices (for example `en-GB` for UK-registered devices).       |
-| `skip_url_validation` | Defaults to false. Skip only the server-side stream reachability check when local routing prevents it; Alexa still needs public HTTPS access.                        |
-| `ma_api_url`          | optional local MA control API URL, normally `http://<MA-LAN-IP>:8095`. Unnecessary for basic playback.                                                               |
-| `ma_api_token`        | MA access token needed when the control API requires authentication. Distinct from the add-on API credentials.                                                       |
-| `enable_apl`          | opt into Echo Show artwork and controls. Defaults to false. Known issue (#118): APL can drop MA's live MP3 flow stream on some Echo Shows; leave off unless testing. |
+| Option                | Description                                                                                                                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ma_hostname`         | Public HTTPS base URL for Music Assistant streams and local artwork. Required when MA supplies internal stream URLs.                                                                                   |
+| `skill_hostname`      | Optional public HTTPS skill endpoint override; blank defaults to the public audio URL origin plus `/ma-alexa-skill/`.                                                                                  |
+| `api_username`        | API username. Defaults to `ma-local-alexa-api`.                                                                                                                                                        |
+| `api_password`        | API password. A random value is generated and saved when left empty.                                                                                                                                   |
+| `locale`              | Alexa locale used by guided setup. Defaults to `en-US`; must match the locale registered to your Echo devices (for example `en-GB` for UK-registered devices).                                         |
+| `skip_url_validation` | Defaults to false. Skip only the server-side stream reachability check when local routing prevents it; Alexa still needs public HTTPS access.                                                          |
+| `ma_api_url`          | optional local MA control API URL, normally `http://<MA-LAN-IP>:8095`. Unnecessary for basic playback.                                                                                                 |
+| `ma_api_token`        | MA access token needed when the control API requires authentication. Distinct from the add-on API credentials.                                                                                         |
+| `enable_apl`          | opt into Echo Show artwork and controls. Defaults to false. Skill v2026.12.6+ streams audio via `AudioPlayer.Play` alongside the APL screen, avoiding the earlier ExoPlayer stream-reset issue (#118). |
 
 ### Restricting the endpoint to your skill
 
