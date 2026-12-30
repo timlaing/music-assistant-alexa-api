@@ -58,6 +58,18 @@ For a shared public hostname, configure these NPM custom locations. Stream route
 
 A dedicated stream hostname forwarding all paths to **8097** already covers the stream locations and needs no extra custom locations. A dedicated add-on hostname forwarding all paths to **5000** already covers `/alexa/` and `/ma/`; keep the core `/ma-alexa-skill/` route for the Amazon setup callback. `/status` and `/setup` are provided through Home Assistant ingress and need no public NPM locations.
 
+For the stream routes (`/flow/`, `/pluginsource/`, `/source/`, `/announcement/`, `/single/`), add these directives in the NPM proxy host's **Advanced** field (NPM regenerates its location files on UI edits):
+
+```nginx
+proxy_buffering off;
+proxy_request_buffering off;
+proxy_max_temp_file_size 0;
+proxy_read_timeout 3600s;
+proxy_send_timeout 3600s;
+```
+
+Keep `proxy_pass http://<MA-LAN-IP>:8097` without a trailing slash so the full path is preserved. Default `proxy_buffering on` buffers MA's unbounded live streams to disk; an early client disconnect (including the status page's short `Current audio` probe) then resets the upstream connection and logs misleading `ClientConnectionResetError, sent <fixed byte count>` lines in Music Assistant.
+
 If Music Assistant connects directly to the add-on LAN API URL, `/alexa/` and `/ma/` proxy locations are unnecessary. If it connects through the public proxy instead, set its Alexa provider **API URL** to the hostname's base URL (for example, `https://music.example.com`, without `/ma` or `/ma-alexa-skill`). Use the add-on API credentials in its Basic Auth fields and avoid an additional NPM authentication layer on these API locations. The optional Music Assistant control API on **8095** is separate from these routes.
 
 The add-on supports a public audio URL path prefix without duplicating it when rewriting stream URLs. Changing the Supervisor host port mapping does not change internal port **5000**; adjust NPM's forwarding port and the LAN API URL to match the host mapping.

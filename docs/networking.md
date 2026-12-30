@@ -42,6 +42,18 @@ If one public hostname serves everything, configure these NPM custom locations. 
 
 A dedicated stream hostname forwarding all paths to **8097** needs no extra stream locations. A dedicated add-on hostname forwarding all paths to **5000** already covers `/alexa/` and `/ma/`; keep the core `/ma-alexa-skill/` route for the Amazon setup callback. `/status` and `/setup` are served through Home Assistant ingress and need no public locations.
 
+**Streaming-safe NPM settings.** Music Assistant's `/flow/`, `/pluginsource/`, `/source/`, `/announcement/` and `/single/` routes are unbounded live streams with no `Content-Length`. In each NPM custom location for those routes (or the dedicated stream host's Advanced settings), disable proxy buffering and raise the timeouts:
+
+```nginx
+proxy_buffering off;
+proxy_request_buffering off;
+proxy_max_temp_file_size 0;
+proxy_read_timeout 3600s;
+proxy_send_timeout 3600s;
+```
+
+Use `proxy_pass http://<MA-LAN-IP>:8097` **without** a trailing slash or URI path, so the full stream path is preserved (a trailing slash strips the location prefix). NPM regenerates its generated `.conf` files when a proxy host is edited in the UI, so put these directives in the proxy host's **Advanced** field; see [nginx-example.conf](nginx-example.conf) for the equivalent standalone NGINX configuration. With buffering left on, nginx writes the live stream to a temporary file and an early client disconnect (including the add-on's short `Current audio` status probe) makes nginx reset the upstream connection, producing `ClientConnectionResetError, sent <fixed byte count>` lines in Music Assistant's log even while playback continues.
+
 ## Music Assistant's API URL
 
 Set Music Assistant's Alexa provider **API URL** to the add-on LAN base URL, for example `http://<HA-LAN-IP>:5000`, without `/ma`, and provide the add-on API credentials in its Basic Auth fields. If Music Assistant connects through the public proxy instead, use the hostname's base URL (for example `https://music.example.com`, without `/ma` or `/ma-alexa-skill/`) and avoid an additional authentication layer on those API locations.
