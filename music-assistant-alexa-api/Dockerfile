@@ -22,7 +22,7 @@ ENV LOCALE="en-US" \
     QUIET_HTTP="1" \
     SKILL_HOSTNAME="" \
     SKIP_URL_VALIDATION="false" \
-    ENABLE_APL="false" \
+    ENABLE_APL="true" \
     PYTHONFAULTHANDLER="1"
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
