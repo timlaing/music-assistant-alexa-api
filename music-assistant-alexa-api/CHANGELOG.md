@@ -1,5 +1,10 @@
 <!-- https://developers.home-assistant.io/docs/add-ons/presentation#keeping-a-changelog -->
 
+## 2026.12.5
+
+- Bundle skill `v2026.12.8` and enable APL by default for new installations. Existing installations retain their configured APL setting.
+- The opt-in `APL_VIDEO_PLAYBACK=1` path keeps the full-screen Echo Show display visible during playback, with library track timing and radio artwork, track metadata, and a single animated progress bar. For the stream reset reported in [#118](https://github.com/timlaing/music-assistant-alexa-api/issues/118), use the documented streaming-safe proxy settings when proxying Music Assistant streams.
+
 ## 2026.12.4
 
 - Update the bundled cosign-signed skill image to `v2026.12.7`: Echo Show now keeps the APL session open on play so artwork and metadata refresh while streaming and on track changes (#203), flow-mode tracks get a determinate timing slider with prev/next controls instead of being treated as live streams (#202), and missing track timing from Music Assistant is recovered by querying the MA API (#204).
