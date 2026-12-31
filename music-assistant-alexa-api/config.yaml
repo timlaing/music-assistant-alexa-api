@@ -17,7 +17,7 @@ options:
   locale: "en-US"
   skip_url_validation: false
   ma_api_url: ""
-  enable_apl: false
+  enable_apl: true
 schema:
   ma_hostname: "str"
   skill_hostname: "str?"
