@@ -1,5 +1,9 @@
 <!-- https://developers.home-assistant.io/docs/add-ons/presentation#keeping-a-changelog -->
 
+## 2027.01.0
+
+- Bundle skill `v2027.01.1`: move runtime settings to a dedicated page so APL changes are separate from skill deployment, improve audiobook matching and German episode number parsing, restore the German free music dialog and audiobook suggestions, and fix the Alexa help response.
+
 ## 2026.12.5
 
 - Bundle skill `v2026.12.8` and enable APL by default for new installations. Existing installations retain their configured APL setting.
